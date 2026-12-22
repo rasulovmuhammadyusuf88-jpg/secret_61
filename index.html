@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" translate="no">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="google" content="notranslate" />
   <title>Муниса — Тайна 61 дня</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -128,9 +129,12 @@
       display: flex;
       gap: 10px;
       margin-bottom: 10px;
+      width: 100%;
     }
     .lock-input {
-      flex: 1;
+      flex: 1 1 auto;
+      min-width: 0;
+      width: 100%;
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -147,6 +151,8 @@
       box-shadow: 0 0 0 3px rgba(217, 184, 140, 0.12);
     }
     .btn-primary {
+      flex-shrink: 0;
+      white-space: nowrap;
       background: linear-gradient(135deg, #7c1c3d, #4c1026);
       color: #fff6f8;
       border: 1px solid rgba(217, 184, 140, 0.35);
@@ -853,6 +859,21 @@
       .letter-card { padding: 34px 22px; }
       .oracle-card { padding: 32px 20px; }
     }
+    @media (max-width: 480px) {
+      #lockScreen { padding: 16px; }
+      .lock-card { padding: 32px 20px; border-radius: 22px; }
+      .lock-input-wrap { flex-direction: column; }
+      .lock-input-wrap .btn-primary { width: 100%; }
+      .navbar { padding: 12px 14px; }
+      .nav-brand { font-size: 17px; }
+      main { padding: 0 14px 72px; }
+      .hero-badge { font-size: 13px; padding: 6px 14px; }
+      .stat-box { padding: 20px 12px; }
+      .flip-card { height: 340px; }
+      .upload-box { padding: 18px 16px; }
+      .oracle-controls .btn-primary,
+      .oracle-controls .btn-ghost { width: 100%; text-align: center; }
+    }
   </style>
 </head>
 <body>
@@ -1070,9 +1091,10 @@
         <div class="letter-body">
           <p>61 день — это не просто цифра в календаре. Это момент, когда две разные тишины впервые совпали в одном ритме.</p>
           <p>В тебе удивительно сочетаются сила Скорпиона и редкая, живая нежность. Ты можешь быть строгой, загадочной, недоступной — а через минуту улыбаться так, что весь день становится теплее.</p>
-          <p>Я не хочу говорить громких банальностей. Я просто рад, что из миллионов случайностей случилась именно ты.</p>
+          <p><strong>Я люблю тебя, Муниса.</strong> Не громкими пустыми словами, которые легко разбрасывают на ветер, а глубоко и по-настоящему — так, как чувствует и ценит только Скорпион. За твой характер, за твою честность, за ту глубину, которую ты открываешь не каждому.</p>
+          <p><strong>И спасибо тебе.</strong> Спасибо за то, что ты появилась в моей жизни. Спасибо за твоё доверие, за твою поддержку, за каждую улыбку и за то тепло, которое ты не раздаёшь всем подряд, а бережёшь для своих. Для меня огромная ценность быть рядом с тобой.</p>
         </div>
-        <div class="letter-sign">С теплом и уважением — к твоей глубине.</div>
+        <div class="letter-sign">Люблю тебя. Спасибо за эти 61 день — и за всё, что у нас впереди.</div>
         <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
           <button id="petalBurstBtn" class="btn-primary" type="button">Зажечь звёзды ✦</button>
           <a href="#top" class="btn-ghost" style="text-decoration:none;">Сначала ↑</a>
