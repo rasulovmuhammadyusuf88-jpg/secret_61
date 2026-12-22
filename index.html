@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Муниса — Тайна 61 дня</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070508;
+      --bg-soft: #100912;
+      --wine: #5c162e;
+      --wine-bright: #9e2a50;
+      --wine-glow: rgba(158, 42, 80, 0.32);
+      --gold: #d9b88c;
+      --gold-dim: rgba(217, 184, 140, 0.35);
+      --text: #f3eaed;
+      --muted: #b5a3aa;
+      --glass: rgba(255, 255, 255, 0.035);
+      --border: rgba(217, 184, 140, 0.16);
+      --serif: 'Cormorant Garamond', Georgia, serif;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(92, 22, 46, 0.36), transparent 45%),
+        radial-gradient(circle at 85% 30%, rgba(65, 15, 38, 0.28), transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(92, 22, 46, 0.24), transparent 50%),
+        var(--bg);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #starCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Lock Screen */
+    #lockScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(92, 22, 46, 0.45), transparent 55%),
+        #050306;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.9s ease;
+    }
+    #lockScreen.unlocked {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .lock-card {
+      width: 100%;
+      max-width: 420px;
+      padding: 44px 32px;
+      text-align: center;
+      border-radius: 28px;
+      background: rgba(16, 9, 18, 0.72);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.7), 0 0 60px rgba(92, 22, 46, 0.25);
+    }
+    .scorpio-emblem {
+      font-family: var(--serif);
+      font-size: 46px;
+      color: var(--gold);
+      line-height: 1;
+      margin-bottom: 14px;
+      text-shadow: 0 0 24px rgba(217, 184, 140, 0.45);
+      animation: breathe 4s ease-in-out infinite;
+    }
+    @keyframes breathe {
+      0%, 100% { opacity: 0.75; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.06); }
+    }
+    .lock-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+    .lock-title {
+      font-family: var(--serif);
+      font-size: 36px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      margin-bottom: 12px;
+    }
+    .lock-quote {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 19px;
+      line-height: 1.45;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+    .lock-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .lock-input-wrap {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .lock-input {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 16px;
+      color: var(--text);
+      font-size: 18px;
+      text-align: center;
+      letter-spacing: 0.18em;
+      outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .lock-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(217, 184, 140, 0.12);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #7c1c3d, #4c1026);
+      color: #fff6f8;
+      border: 1px solid rgba(217, 184, 140, 0.35);
+      border-radius: 14px;
+      padding: 13px 22px;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.25s, filter 0.25s;
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 28px rgba(158, 42, 80, 0.42);
+      filter: brightness(1.08);
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-ghost:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(217, 184, 140, 0.06);
+    }
+    .lock-error {
+      min-height: 18px;
+      font-size: 12px;
+      color: #f08da8;
+      margin-top: 6px;
+    }
+    .lock-skip {
+      margin-top: 14px;
+      background: none;
+      border: none;
+      color: rgba(217, 184, 140, 0.65);
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    .lock-skip:hover { color: var(--gold); }
+
+    /* Navigation */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: rgba(7, 5, 8, 0.72);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(217, 184, 140, 0.1);
+    }
+    .nav-brand {
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--gold);
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 12.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+      white-space: nowrap;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .audio-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .audio-btn.playing {
+      border-color: var(--gold);
+      color: var(--gold);
+      box-shadow: 0 0 18px rgba(217, 184, 140, 0.2);
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px 96px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 56px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 44px;
+      align-items: center;
+    }
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(92, 22, 46, 0.32);
+      border: 1px solid rgba(217, 184, 140, 0.26);
+      font-size: 11.5px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-family: var(--serif);
+      font-size: clamp(46px, 7vw, 82px);
+      font-weight: 500;
+      line-height: 0.98;
+      letter-spacing: -0.01em;
+      margin-bottom: 14px;
+    }
+    .hero h1 span {
+      display: block;
+      font-style: italic;
+      font-size: 0.52em;
+      color: var(--gold);
+      margin-top: 8px;
+      letter-spacing: 0.03em;
+    }
+    .hero-lead {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: clamp(20px, 2.4vw, 26px);
+      line-height: 1.45;
+      color: #e2d3d8;
+      max-width: 520px;
+      margin: 18px 0 28px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .hero-meta {
+      margin-top: 24px;
+      font-size: 12.5px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+    .hero-frame {
+      position: relative;
+      border-radius: 260px 260px 28px 28px;
+      padding: 10px;
+      background: linear-gradient(160deg, rgba(217, 184, 140, 0.4), rgba(92, 22, 46, 0.35), rgba(255, 255, 255, 0.04));
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65), 0 0 80px rgba(158, 42, 80, 0.25);
+      max-width: 390px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .hero-frame img {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      object-position: center top;
+      border-radius: 250px 250px 20px 20px;
+      display: block;
+      filter: contrast(1.04) saturate(0.95);
+    }
+    .hero-badge {
+      position: absolute;
+      bottom: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(12, 7, 14, 0.92);
+      border: 1px solid var(--gold-dim);
+      color: var(--gold);
+      padding: 7px 18px;
+      border-radius: 999px;
+      font-family: var(--serif);
+      font-size: 15px;
+      letter-spacing: 0.1em;
+      white-space: nowrap;
+      backdrop-filter: blur(10px);
+    }
+
+    /* Section Headings */
+    section {
+      padding-top: 84px;
+    }
+    .sec-head {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 38px;
+    }
+    .sec-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+    .sec-title {
+      font-family: var(--serif);
+      font-size: clamp(32px, 4.5vw, 48px);
+      font-weight: 500;
+      margin-bottom: 12px;
+      line-height: 1.1;
+    }
+    .sec-sub {
+      font-size: 14.5px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .stat-box {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px 18px;
+      text-align: center;
+      backdrop-filter: blur(12px);
+    }
+    .stat-num {
+      font-family: var(--serif);
+      font-size: clamp(32px, 4vw, 46px);
+      color: var(--gold);
+      font-weight: 600;
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+    .stat-label {
+      font-size: 11.5px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .milestone-bar {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px 24px;
+    }
+    .milestone-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .milestone-top strong { color: var(--gold); font-weight: 500; }
+    .bar-track {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 61%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #6e1b35, #c44a72, var(--gold));
+      transition: width 1s ease;
+    }
+
+    /* Filter pills */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .filter-btn {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .filter-btn.active,
+    .filter-btn:hover {
+      background: rgba(92, 22, 46, 0.45);
+      border-color: var(--gold);
+      color: var(--text);
+    }
+
+    /* 3D Flip Gallery */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 22px;
+    }
+    .flip-card {
+      perspective: 1200px;
+      height: 360px;
+      cursor: pointer;
+    }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #110913;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+    }
+    .flip-front img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 25%;
+      display: block;
+      transition: transform 0.6s ease;
+    }
+    .flip-card:hover .flip-front img { transform: scale(1.04); }
+    .front-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(7, 5, 8, 0.92) 0%, rgba(7, 5, 8, 0.25) 42%, transparent 72%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px;
+    }
+    .card-arcana {
+      align-self: flex-start;
+      font-family: var(--serif);
+      font-size: 13px;
+      letter-spacing: 0.16em;
+      color: var(--gold);
+      background: rgba(7, 5, 8, 0.68);
+      border: 1px solid rgba(217, 184, 140, 0.28);
+      padding: 4px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+    }
+    .front-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .front-title {
+      font-family: var(--serif);
+      font-size: 22px;
+      font-weight: 500;
+      color: #fff;
+      line-height: 1.15;
+    }
+    .flip-hint {
+      font-size: 11px;
+      color: var(--gold);
+      opacity: 0.85;
+      white-space: nowrap;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+      background:
+        radial-gradient(circle at 20% 20%, rgba(124, 28, 61, 0.42), transparent 55%),
+        linear-gradient(160deg, #160a16, #0a060b);
+      padding: 26px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+      border-color: rgba(217, 184, 140, 0.34);
+    }
+    .back-num {
+      font-family: var(--serif);
+      font-size: 14px;
+      letter-spacing: 0.22em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    .back-quote {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 22px;
+      line-height: 1.42;
+      color: #f7eef1;
+      margin: auto 0;
+    }
+    .back-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-top: 1px solid rgba(217, 184, 140, 0.16);
+      padding-top: 12px;
+    }
+    .back-tag {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .zoom-btn {
+      background: rgba(217, 184, 140, 0.12);
+      border: 1px solid rgba(217, 184, 140, 0.32);
+      color: var(--gold);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: rgba(217, 184, 140, 0.22); }
+
+    /* Add photos panel (up to 20) */
+    .upload-box {
+      margin-top: 28px;
+      background: var(--glass);
+      border: 1px dashed rgba(217, 184, 140, 0.28);
+      border-radius: 22px;
+      padding: 22px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .upload-text h3 {
+      font-family: var(--serif);
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+    .upload-text p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .upload-input { display: none; }
+
+    /* Scorpio Constellation & Traits */
+    .scorpio-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+    .constellation-panel {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 26px;
+      text-align: center;
+    }
+    .constellation-svg {
+      width: 100%;
+      max-width: 400px;
+      height: auto;
+      display: block;
+      margin: 0 auto 14px;
+    }
+    .star-node {
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    .star-node:hover { filter: drop-shadow(0 0 8px rgba(217, 184, 140, 0.9)); }
+    .star-reveal {
+      min-height: 58px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(92, 22, 46, 0.24);
+      border: 1px solid rgba(217, 184, 140, 0.2);
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 19px;
+      line-height: 1.4;
+      color: #f4e8ec;
+    }
+    .traits-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .trait-item {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+    }
+    .trait-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .trait-name {
+      font-family: var(--serif);
+      font-size: 22px;
+      color: var(--gold);
+    }
+    .trait-pct { font-size: 13px; color: var(--muted); }
+    .trait-desc { font-size: 13.5px; color: #ddd0d4; margin-bottom: 10px; line-height: 1.5; }
+    .trait-bar { height: 5px; border-radius: 999px; background: rgba(255,255,255,0.06); overflow: hidden; }
+    .trait-bar > span { display: block; height: 100%; background: linear-gradient(90deg, #7c1c3d, var(--gold)); border-radius: 999px; }
+
+    /* 61 Reasons Oracle */
+    .oracle-card {
+      max-width: 720px;
+      margin: 0 auto;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(124, 28, 61, 0.35), transparent 60%),
+        rgba(16, 9, 18, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 44px 32px;
+      text-align: center;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+    }
+    .oracle-count {
+      font-size: 12px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 18px;
+    }
+    .oracle-text {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: clamp(24px, 3.2vw, 34px);
+      line-height: 1.38;
+      color: #fff6f8;
+      min-height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 28px;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+    .oracle-text.fading { opacity: 0; transform: translateY(8px); }
+    .oracle-controls {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Final Letter */
+    .letter-card {
+      max-width: 760px;
+      margin: 0 auto;
+      background:
+        radial-gradient(circle at 80% 10%, rgba(124, 28, 61, 0.3), transparent 50%),
+        linear-gradient(170deg, rgba(20, 11, 21, 0.92), rgba(9, 5, 10, 0.96));
+      border: 1px solid rgba(217, 184, 140, 0.3);
+      border-radius: 28px;
+      padding: 50px 38px;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+    .letter-card h3 {
+      font-family: var(--serif);
+      font-size: 36px;
+      color: var(--gold);
+      font-weight: 500;
+      margin-bottom: 22px;
+    }
+    .letter-body {
+      font-family: var(--serif);
+      font-size: 22px;
+      line-height: 1.65;
+      color: #ede0e4;
+      margin-bottom: 28px;
+    }
+    .letter-body p { margin-bottom: 16px; }
+    .letter-sign {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 24px;
+      color: var(--gold);
+      margin-bottom: 28px;
+    }
+
+    footer {
+      text-align: center;
+      color: rgba(181, 163, 170, 0.65);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 26px 20px 44px;
+    }
+
+    /* Lightbox */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(5, 3, 6, 0.92);
+      backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal.open { display: flex; }
+    .modal-inner {
+      max-width: 820px;
+      width: 100%;
+      background: #120914;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      box-shadow: 0 30px 100px rgba(0, 0, 0, 0.8);
+    }
+    .modal-img {
+      width: 100%;
+      height: 100%;
+      max-height: 75vh;
+      object-fit: cover;
+      display: block;
+    }
+    .modal-info {
+      padding: 36px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      gap: 14px;
+    }
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.6);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; text-align: center; padding-top: 36px; gap: 36px; }
+      .hero-lead { margin-left: auto; margin-right: auto; }
+      .hero-actions { justify-content: center; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .scorpio-grid { grid-template-columns: 1fr; }
+      .modal-inner { grid-template-columns: 1fr; max-height: 90vh; overflow-y: auto; }
+      .modal-img { max-height: 50vh; }
+      .nav-links { display: none; }
+      .letter-card { padding: 34px 22px; }
+      .oracle-card { padding: 32px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="starCanvas"></canvas>
+
+  <!-- Lock Screen -->
+  <div id="lockScreen" role="dialog" aria-label="Вход">
+    <div class="lock-card">
+      <div class="scorpio-emblem"><svg viewBox="0 0 64 64" width="46" height="46" fill="none" stroke="#d9b88c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;filter:drop-shadow(0 0 12px rgba(217,184,140,0.45))"><path d="M12 44V20c0-5 4-8 8-8s8 3 8 8v24M28 20c0-5 4-8 8-8s8 3 8 8v22c0 5 3 8 8 8h2l-5-5m5 5-5 5"/></svg></div>
+      <div class="lock-eyebrow">22.10.2026 — 22.12.2026</div>
+      <h2 class="lock-title">Муниса</h2>
+      <p class="lock-quote">«Некоторые люди приходят в жизнь, чтобы перевернуть её тишину…»</p>
+      <div class="lock-hint">Ключ входа — сколько дней нашей истории?</div>
+      <div class="lock-input-wrap">
+        <input id="codeInput" class="lock-input" type="text" inputmode="numeric" maxlength="4" placeholder="••" aria-label="Код" />
+        <button id="unlockBtn" class="btn-primary" type="button">Открыть</button>
+      </div>
+      <div id="lockError" class="lock-error"></div>
+      <button id="skipLockBtn" class="lock-skip" type="button">Войти без кода</button>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <a class="nav-brand" href="#top"><svg viewBox="0 0 64 64" width="16" height="16" fill="none" stroke="#d9b88c" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:4px;"><path d="M12 44V20c0-5 4-8 8-8s8 3 8 8v24M28 20c0-5 4-8 8-8s8 3 8 8v22c0 5 3 8 8 8h2l-5-5m5 5-5 5"/></svg>МУНИСА · 61</a>
+    <nav class="nav-links">
+      <a href="#numbers">61 день</a>
+      <a href="#gallery">Галерея</a>
+      <a href="#scorpio">Скорпион</a>
+      <a href="#reasons">61 причина</a>
+      <a href="#letter">Письмо</a>
+    </nav>
+    <button id="audioToggle" class="audio-btn" type="button" aria-label="Музыка">
+      <span id="audioIcon">♪</span>
+      <span id="audioText">Музыка</span>
+    </button>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero" style="padding-top: 52px;">
+      <div>
+        <div class="hero-pill"><svg viewBox="0 0 64 64" width="16" height="16" fill="none" stroke="#d9b88c" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:4px;"><path d="M12 44V20c0-5 4-8 8-8s8 3 8 8v24M28 20c0-5 4-8 8-8s8 3 8 8v22c0 5 3 8 8 8h2l-5-5m5 5-5 5"/></svg>Энергия Скорпиона · 61 день</div>
+        <h1>Муниса<span>тайна 61 дня</span></h1>
+        <p class="hero-lead">«Ты не просто красива — в тебе есть глубина, в которой хочется остаться. И тишина рядом с тобой громче любых слов.»</p>
+        <div class="hero-actions">
+          <a href="#gallery" class="btn-primary" style="text-decoration:none;">Открыть карты</a>
+          <a href="#reasons" class="btn-ghost" style="text-decoration:none;">61 причина</a>
+        </div>
+        <div class="hero-meta">Начало отсчёта: 22 октября 2026 года</div>
+      </div>
+      <div class="hero-frame">
+        <img src="images/photo_01.jpg" alt="Муниса" />
+        <div class="hero-badge">I · 61 день вместе</div>
+      </div>
+    </section>
+
+    <!-- Live Counters -->
+    <section id="numbers">
+      <div class="sec-head">
+        <div class="sec-eyebrow">Время, которое стало особенным</div>
+        <h2 class="sec-title">61 день в тишине чисел</h2>
+        <p class="sec-sub">Мы считаем не просто календарь — мы считаем мгновения, после которых обычный мир стал звучать глубже.</p>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-num" id="statDays">61</div>
+          <div class="stat-label">Дней</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statHours">1 464</div>
+          <div class="stat-label">Часов</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statMinutes">87 840</div>
+          <div class="stat-label">Минут</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statSeconds">5 270 400</div>
+          <div class="stat-label">Секунд</div>
+        </div>
+      </div>
+      <div class="milestone-bar">
+        <div class="milestone-top">
+          <span>Путь к первым <strong>100 дням</strong></span>
+          <span id="milestoneLabel">61% пройдено · осталось 39 дней</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" id="milestoneFill" style="width: 61%;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gallery -->
+    <section id="gallery">
+      <div class="sec-head">
+        <div class="sec-eyebrow">Интерактивные арканы</div>
+        <h2 class="sec-title"><span id="galleryCount">14</span> граней тебя</h2>
+        <p class="sec-sub">Нажми на любую карту — она перевернётся и откроет мысль, которая лучше всего описывает твой взгляд, характер и настроение.</p>
+      </div>
+
+      <div class="filter-row" id="filterRow">
+        <button class="filter-btn active" data-filter="all" type="button">Все</button>
+        <button class="filter-btn" data-filter="depth" type="button">Глубина</button>
+        <button class="filter-btn" data-filter="tenderness" type="button">Нежность</button>
+        <button class="filter-btn" data-filter="style" type="button">Стиль</button>
+        <button class="filter-btn" data-filter="warmth" type="button">Тепло</button>
+      </div>
+
+      <div class="gallery-grid" id="galleryGrid"></div>
+
+      <div class="upload-box">
+        <div class="upload-text">
+          <h3>Добавить ещё фото (до 20 карт)</h3>
+          <p id="slotStatus">Сейчас загружено 14 из 20 карт. Можно добавить ещё 6 любимых снимков прямо сюда.</p>
+        </div>
+        <div>
+          <input id="extraPhotoInput" class="upload-input" type="file" accept="image/*" multiple />
+          <label for="extraPhotoInput" class="btn-primary" style="display:inline-block;">+ Выбрать фото</label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scorpio Character -->
+    <section id="scorpio">
+      <div class="sec-head">
+        <div class="sec-eyebrow">Созвездие твоего характера</div>
+        <h2 class="sec-title">Энергия Скорпиона</h2>
+        <p class="sec-sub">Нажимай на звёзды созвездия, чтобы прочитать скрытые смыслы, которые видят только самые внимательные.</p>
+      </div>
+      <div class="scorpio-grid">
+        <div class="constellation-panel">
+          <svg class="constellation-svg" viewBox="0 0 420 290" xmlns="http://www.w3.org/2000/svg" aria-label="Созвездие Скорпиона">
+            <polyline points="55,60 95,95 145,112 195,120 245,155 275,205 320,235 362,215 350,175"
+                      fill="none" stroke="rgba(217,184,140,0.35)" stroke-width="1.5" stroke-dasharray="4 4" />
+            <polyline points="95,95 128,62" fill="none" stroke="rgba(217,184,140,0.28)" stroke-width="1.2" />
+            <polyline points="95,95 72,140" fill="none" stroke="rgba(217,184,140,0.28)" stroke-width="1.2" />
+            <g class="star-node" data-star="0">
+              <circle cx="55" cy="60" r="14" fill="rgba(217,184,140,0.12)" />
+              <circle cx="55" cy="60" r="5" fill="#d9b88c" />
+            </g>
+            <g class="star-node" data-star="1">
+              <circle cx="145" cy="112" r="18" fill="rgba(158,42,80,0.28)" />
+              <circle cx="145" cy="112" r="7" fill="#f3a6be" />
+              <text x="145" y="92" text-anchor="middle" fill="#d9b88c" font-size="11" font-family="Cormorant Garamond, serif">Антарес</text>
+            </g>
+            <g class="star-node" data-star="2">
+              <circle cx="195" cy="120" r="14" fill="rgba(217,184,140,0.12)" />
+              <circle cx="195" cy="120" r="5" fill="#d9b88c" />
+            </g>
+            <g class="star-node" data-star="3">
+              <circle cx="245" cy="155" r="14" fill="rgba(217,184,140,0.12)" />
+              <circle cx="245" cy="155" r="5" fill="#d9b88c" />
+            </g>
+            <g class="star-node" data-star="4">
+              <circle cx="320" cy="235" r="14" fill="rgba(217,184,140,0.14)" />
+              <circle cx="320" cy="235" r="5.5" fill="#f3a6be" />
+            </g>
+            <g class="star-node" data-star="5">
+              <circle cx="350" cy="175" r="15" fill="rgba(217,184,140,0.18)" />
+              <circle cx="350" cy="175" r="6" fill="#d9b88c" />
+            </g>
+          </svg>
+          <div class="star-reveal" id="starReveal">Нажми на любую звезду — особенно на Антарес.</div>
+        </div>
+
+        <div class="traits-panel">
+          <div class="trait-item">
+            <div class="trait-head"><span class="trait-name">Интуиция</span><span class="trait-pct">98%</span></div>
+            <p class="trait-desc">Ты читаешь людей между строк и чувствуешь фальшь раньше, чем успеет прозвучать первая фраза.</p>
+            <div class="trait-bar"><span style="width:98%"></span></div>
+          </div>
+          <div class="trait-item">
+            <div class="trait-head"><span class="trait-name">Глубина</span><span class="trait-pct">100%</span></div>
+            <p class="trait-desc">Тебе скучны пустые разговоры. Ты выбираешь смысл, тишину и тех, с кем можно быть настоящей.</p>
+            <div class="trait-bar"><span style="width:100%"></span></div>
+          </div>
+          <div class="trait-item">
+            <div class="trait-head"><span class="trait-name">Магнетизм</span><span class="trait-pct">99%</span></div>
+            <p class="trait-desc">В твоём спокойствии больше силы, чем в чьём-то шуме. К тебе тянет, даже когда ты ничего для этого не делаешь.</p>
+            <div class="trait-bar"><span style="width:99%"></span></div>
+          </div>
+          <div class="trait-item">
+            <div class="trait-head"><span class="trait-name">Верность</span><span class="trait-pct">97%</span></div>
+            <p class="trait-desc">Ты не впускаешь всех подряд. Но если человек стал твоим — ты рядом по-настоящему.</p>
+            <div class="trait-bar"><span style="width:97%"></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 61 Reasons -->
+    <section id="reasons">
+      <div class="sec-head">
+        <div class="sec-eyebrow">Психология наших 61 дня</div>
+        <h2 class="sec-title">61 причина, почему именно ты</h2>
+        <p class="sec-sub">Листай по одной или открывай случайную мысль — каждая из них написана про тебя.</p>
+      </div>
+      <div class="oracle-card">
+        <div class="oracle-count" id="oracleCount">ПРИЧИНА 1 ИЗ 61</div>
+        <div class="oracle-text" id="oracleText"></div>
+        <div class="oracle-controls">
+          <button id="prevReasonBtn" class="btn-ghost" type="button">← Назад</button>
+          <button id="nextReasonBtn" class="btn-primary" type="button">Следующая причина →</button>
+          <button id="randomReasonBtn" class="btn-ghost" type="button">Случайная ✦</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final Letter -->
+    <section id="letter">
+      <div class="letter-card">
+        <div class="scorpio-emblem" style="margin-bottom:10px;"><svg viewBox="0 0 64 64" width="36" height="36" fill="none" stroke="#d9b88c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;filter:drop-shadow(0 0 10px rgba(217,184,140,0.4))"><path d="M12 44V20c0-5 4-8 8-8s8 3 8 8v24M28 20c0-5 4-8 8-8s8 3 8 8v22c0 5 3 8 8 8h2l-5-5m5 5-5 5"/></svg></div>
+        <h3>Для тебя, Муниса</h3>
+        <div class="letter-body">
+          <p>61 день — это не просто цифра в календаре. Это момент, когда две разные тишины впервые совпали в одном ритме.</p>
+          <p>В тебе удивительно сочетаются сила Скорпиона и редкая, живая нежность. Ты можешь быть строгой, загадочной, недоступной — а через минуту улыбаться так, что весь день становится теплее.</p>
+          <p>Я не хочу говорить громких банальностей. Я просто рад, что из миллионов случайностей случилась именно ты.</p>
+        </div>
+        <div class="letter-sign">С теплом и уважением — к твоей глубине.</div>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+          <button id="petalBurstBtn" class="btn-primary" type="button">Зажечь звёзды ✦</button>
+          <a href="#top" class="btn-ghost" style="text-decoration:none;">Сначала ↑</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Создано для Мунисы · 61 день · 22 декабря 2026</footer>
+
+  <!-- Fullscreen Modal -->
+  <div id="photoModal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-inner">
+      <button id="modalClose" class="modal-close" type="button" aria-label="Закрыть">×</button>
+      <img id="modalImg" class="modal-img" src="" alt="" />
+      <div class="modal-info">
+        <div id="modalArcana" class="back-num"></div>
+        <h3 id="modalTitle" style="font-family:var(--serif);font-size:30px;font-weight:500;"></h3>
+        <p id="modalQuote" class="back-quote" style="font-size:24px;"></p>
+        <div id="modalCat" class="back-tag"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Data ----------
+    const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX'];
+
+    const CARDS = [
+      {
+        img: "images/photo_01.jpg",
+        title: "Тихая уверенность",
+        cat: "style",
+        catLabel: "Стиль",
+        quote: "Настоящая харизма не требует громкого голоса. Достаточно зайти в комнату — и воздух меняется."
+      },
+      {
+        img: "images/photo_02.jpg",
+        title: "Глубокий взгляд",
+        cat: "depth",
+        catLabel: "Глубина",
+        quote: "В глазах Скорпиона невозможно спрятать правду — они всегда знают чуть больше, чем сказано вслух."
+      },
+      {
+        img: "images/photo_03.jpg",
+        title: "3:55 PM",
+        cat: "depth",
+        catLabel: "Глубина",
+        quote: "Иногда человеку не нужны советы. Ему нужен тот, кто просто сядет рядом и поймёт без лишних вопросов."
+      },
+      {
+        img: "images/photo_04.jpg",
+        title: "Зимнее тепло",
+        cat: "warmth",
+        catLabel: "Тепло",
+        quote: "Снаружи может быть декабрь и ветер, но есть люди, рядом с которыми всегда становится тепло."
+      },
+      {
+        img: "images/photo_05.jpg",
+        title: "Первый снег",
+        cat: "warmth",
+        catLabel: "Тепло",
+        quote: "Самая редкая сила — оставаться лёгкой, живой и настоящей, даже когда мир вокруг требует быть строгой."
+      },
+      {
+        img: "images/photo_06.jpg",
+        title: "После второй пары",
+        cat: "tenderness",
+        catLabel: "Нежность",
+        quote: "Люди запоминают не идеальные образы, а настоящую усталость, искренние эмоции и твой живой взгляд."
+      },
+      {
+        img: "images/photo_07.jpg",
+        title: "Твоя игра света",
+        cat: "style",
+        catLabel: "Стиль",
+        quote: "Ты умеешь соединять контрасты: строгость чёрного и мягкость улыбки, сдержанность и искру."
+      },
+      {
+        img: "images/photo_08.jpg",
+        title: "Розовый акцент",
+        cat: "tenderness",
+        catLabel: "Нежность",
+        quote: "Даже самый сильный характер заслуживает нежности — той, которую не нужно выпрашивать."
+      },
+      {
+        img: "images/photo_09.jpg",
+        title: "В дороге",
+        cat: "style",
+        catLabel: "Стиль",
+        quote: "Интеллект и озорство — опасное сочетание. Именно оно делает тебя не похожей ни на кого."
+      },
+      {
+        img: "images/photo_10.jpg",
+        title: "Уют и тишина",
+        cat: "depth",
+        catLabel: "Глубина",
+        quote: "Самые честные мысли приходят вечером, когда вокруг стихает шум и можно наконец быть собой."
+      },
+      {
+        img: "images/photo_11.jpg",
+        title: "Светлый момент",
+        cat: "tenderness",
+        catLabel: "Нежность",
+        quote: "Нежность — это не слабость. Это смелость оставаться доброй, когда ты всё прекрасно понимаешь."
+      },
+      {
+        img: "images/photo_12.jpg",
+        title: "Доброе сердце",
+        cat: "warmth",
+        catLabel: "Тепло",
+        quote: "То, как человек относится к тем, кто меньше и слабее, говорит о душе больше любых красивых фраз."
+      },
+      {
+        img: "images/photo_13.jpg",
+        title: "Живые эмоции",
+        cat: "warmth",
+        catLabel: "Тепло",
+        quote: "Настоящая радость не позирует. Она случается сама — в смехе, дружбе и простых моментах."
+      },
+      {
+        img: "images/photo_14.jpg",
+        title: "Свои люди",
+        cat: "tenderness",
+        catLabel: "Нежность",
+        quote: "Скорпион не дружит со всеми. Но тех, кто прошёл через его фильтр, он бережёт всей душой."
+      }
+    ];
+
+    const STAR_NOTES = [
+      "Ты замечаешь детали, которые другие пропускают мимо — в словах, взглядах и паузах.",
+      "Антарес — сердце Скорпиона. Как эта звезда, ты не светишь напоказ, но притягиваешь сильнее всех.",
+      "В твоём характере нет полумер: если интересно — по-настоящему, если чувства — глубоко.",
+      "Ты умеешь красиво молчать. И это молчание иногда говорит честнее длинных монологов.",
+      "Твоя энергия — это баланс между загадкой и редкой, искренней добротой.",
+      "После встречи с тобой планка того, кого хочется видеть рядом, навсегда меняется."
+    ];
+
+    const REASONS = [
+      "За то, как тихо и точно ты чувствуешь настроение людей.",
+      "За глубину, которую нельзя подделать или сыграть.",
+      "За то, что ты не пытаешься нравиться всем — и именно этим притягиваешь.",
+      "За твой взгляд, в котором всегда есть своя история.",
+      "За сочетание силы Скорпиона и живой нежности.",
+      "За то, что рядом с тобой не хочется казаться кем-то другим.",
+      "За умение понимать паузы лучше, чем длинные объяснения.",
+      "За искренность, которая сегодня стала редкостью.",
+      "За твою лёгкую упрямость — она делает тебя живой.",
+      "За то, как ты бережёшь своё личное пространство.",
+      "За тепло, которое ты даришь только тем, кто его заслужил.",
+      "За стиль — сдержанный, чистый и запоминающийся.",
+      "За то, что твоё «хорошо» звучит честнее чужих обещаний.",
+      "За редкий талант быть красивой без лишнего шума.",
+      "За то, как меняется атмосфера, когда ты просто улыбаешься.",
+      "За твою наблюдательность — от неё не спрячешься.",
+      "За умение сохранять спокойствие там, где другие теряются.",
+      "За твой вкус к глубоким мыслям и красивым словам.",
+      "За то, что с тобой интересно даже в молчании.",
+      "За твоё доброе отношение к близким.",
+      "За лёгкое озорство, которое прячется за серьёзным видом.",
+      "За то, что ты помнишь мелочи.",
+      "За твою внутреннюю гордость и уважение к себе.",
+      "За то, что ты не боишься быть собой.",
+      "За твою интуицию, которая почти никогда не ошибается.",
+      "За то, что ты выбираешь качество вместо количества.",
+      "За твою честность — даже когда она бывает острой.",
+      "За то, как ты умеешь вдохновлять, даже не замечая этого.",
+      "За контраст между зимней строгостью и мягким сердцем.",
+      "За то, что после разговора с тобой хочется думать глубже.",
+      "За твой смех — он снимает усталость лучше всего.",
+      "За то, что тебя невозможно спутать ни с кем другим.",
+      "За твою верность тем, кого ты впустила в свой мир.",
+      "За умение видеть смысл там, где другие видят просто случайность.",
+      "За то, что ты не продаёшься за пустые комплименты.",
+      "За твоё внимание к деталям.",
+      "За то, как естественно ты держишься в любой ситуации.",
+      "За твою загадочность, которую не хочется торопить.",
+      "За то, что ты ценишь поступки громче слов.",
+      "За тепло, которое остаётся после твоих сообщений.",
+      "За твою смелость чувствовать по-настоящему.",
+      "За то, что ты умеешь поддержать тихо и вовремя.",
+      "За то, что с тобой хочется становиться внимательнее.",
+      "За твою внутреннюю свободу.",
+      "За то, как ты выглядишь в чёрном — это отдельная эстетика.",
+      "За то, как уютно ты выглядишь в светлом.",
+      "За твоё чувство юмора, понятное не каждому.",
+      "За то, что ты умеешь останавливать время в одном кадре.",
+      "За то, что ты не играешь в чувства.",
+      "За твоё умение быть разной каждый день.",
+      "За то, что рядом с тобой исчезает суета.",
+      "За твою способность прощать только то, что стоит прощения.",
+      "За то, что ты заставляешь верить в совпадения.",
+      "За то, что твой характер — это не слабость, а стержень.",
+      "За ту спокойную уверенность, которая чувствуется даже на расстоянии.",
+      "За каждую нашу переписку, которая делает день светлее.",
+      "За то, что 22 октября стало для меня особенной датой.",
+      "За все 1 464 часа, в которых ты была частью моей жизни.",
+      "За то, что тебе не нужно стараться, чтобы быть важной.",
+      "За глубину, которую я только начинаю узнавать.",
+      "За то, что ты — просто ты. И этого больше, чем достаточно."
+    ];
+
+    // ---------- Lock Screen ----------
+    const lockScreen = document.getElementById('lockScreen');
+    const codeInput = document.getElementById('codeInput');
+    const unlockBtn = document.getElementById('unlockBtn');
+    const skipLockBtn = document.getElementById('skipLockBtn');
+    const lockError = document.getElementById('lockError');
+
+    function openSite() {
+      lockScreen.classList.add('unlocked');
+      triggerStarBurst(38);
+    }
+    function tryUnlock() {
+      const val = codeInput.value.trim();
+      if (val === '61') {
+        lockError.textContent = '';
+        openSite();
+      } else {
+        lockError.textContent = 'Подсказка: число дней нашей истории — 61.';
+        codeInput.value = '';
+        codeInput.focus();
+      }
+    }
+    unlockBtn.addEventListener('click', tryUnlock);
+    codeInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') tryUnlock(); });
+    skipLockBtn.addEventListener('click', openSite);
+
+    // ---------- Live Counter ----------
+    const START_DATE = new Date('2026-10-22T00:00:00+05:00').getTime();
+    function fmt(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+    function updateClock() {
+      const now = Date.now();
+      const diff = Math.max(0, now - START_DATE);
+      const totalSec = Math.floor(diff / 1000);
+      const totalMin = Math.floor(totalSec / 60);
+      const totalHr = Math.floor(totalMin / 60);
+      const days = Math.floor(totalHr / 24);
+      document.getElementById('statDays').textContent = fmt(days);
+      document.getElementById('statHours').textContent = fmt(totalHr);
+      document.getElementById('statMinutes').textContent = fmt(totalMin);
+      document.getElementById('statSeconds').textContent = fmt(totalSec);
+
+      const pct = Math.min(100, Math.round((days / 100) * 100));
+      const rem = Math.max(0, 100 - days);
+      document.getElementById('milestoneFill').style.width = pct + '%';
+      document.getElementById('milestoneLabel').textContent =
+        rem > 0 ? `${pct}% пройдено · осталось ${rem} дн.` : '100 дней уже позади — дальше только больше!';
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // ---------- Gallery ----------
+    let activeFilter = 'all';
+    const galleryGrid = document.getElementById('galleryGrid');
+    const galleryCount = document.getElementById('galleryCount');
+    const slotStatus = document.getElementById('slotStatus');
+
+    function renderGallery() {
+      galleryCount.textContent = CARDS.length;
+      const left = Math.max(0, 20 - CARDS.length);
+      slotStatus.textContent = left > 0
+        ? `Сейчас загружено ${CARDS.length} из 20 карт. Можно добавить ещё ${left} любимых снимков прямо сюда.`
+        : 'Собраны все 20 карт — коллекция полная.';
+
+      const list = CARDS.map((c, idx) => ({ ...c, idx }))
+                        .filter(c => activeFilter === 'all' || c.cat === activeFilter);
+
+      galleryGrid.innerHTML = list.map((c) => `
+        <article class="flip-card" data-idx="${c.idx}">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">
+              <img src="${c.img}" alt="${c.title}" loading="lazy" />
+              <div class="front-overlay">
+                <span class="card-arcana">${ROMAN[c.idx] || (c.idx + 1)}</span>
+                <div class="front-caption">
+                  <div class="front-title">${c.title}</div>
+                  <div class="flip-hint">перевернуть ↻</div>
+                </div>
+              </div>
+            </div>
+            <div class="flip-face flip-back">
+              <div class="back-num">Аркан ${ROMAN[c.idx] || (c.idx + 1)} · ${c.title}</div>
+              <p class="back-quote">«${c.quote}»</p>
+              <div class="back-footer">
+                <span class="back-tag">${c.catLabel}</span>
+                <button class="zoom-btn" type="button" data-zoom="${c.idx}">Открыть фото</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join('');
+
+      galleryGrid.querySelectorAll('.flip-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+          const zoom = e.target.closest('[data-zoom]');
+          if (zoom) {
+            e.stopPropagation();
+            openModal(Number(zoom.dataset.zoom));
+            return;
+          }
+          card.classList.toggle('flipped');
+        });
+      });
+    }
+
+    document.getElementById('filterRow').addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-btn');
+      if (!btn) return;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeFilter = btn.dataset.filter;
+      renderGallery();
+    });
+
+    // Extra photos up to 20
+    const EXTRA_QUOTES = [
+      "Каждое новое фото — это ещё один повод заметить, какая ты настоящая.",
+      "В тебе всегда есть то, что хочется разглядывать снова и снова.",
+      "Смысл не в количестве кадров, а в том, сколько тепла остаётся внутри.",
+      "Ты умеешь превращать обычный день в красивое воспоминание.",
+      "Глубина человека видна не в словах, а в том, какой свет он оставляет.",
+      "Двадцатая карта — это не финал, а начало следующей главы."
+    ];
+    document.getElementById('extraPhotoInput').addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const room = Math.max(0, 20 - CARDS.length);
+      files.slice(0, room).forEach((file, i) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const num = CARDS.length + 1;
+          CARDS.push({
+            img: ev.target.result,
+            title: `Новый кадр ${num}`,
+            cat: 'depth',
+            catLabel: 'Личное',
+            quote: EXTRA_QUOTES[(num - 15 + i) % EXTRA_QUOTES.length]
+          });
+          renderGallery();
+        };
+        reader.readAsDataURL(file);
+      });
+      e.target.value = '';
+    });
+
+    renderGallery();
+
+    // ---------- Lightbox ----------
+    const modal = document.getElementById('photoModal');
+    function openModal(idx) {
+      const c = CARDS[idx];
+      if (!c) return;
+      document.getElementById('modalImg').src = c.img;
+      document.getElementById('modalArcana').textContent = `АРКАН ${ROMAN[idx] || (idx + 1)}`;
+      document.getElementById('modalTitle').textContent = c.title;
+      document.getElementById('modalQuote').textContent = `«${c.quote}»`;
+      document.getElementById('modalCat').textContent = c.catLabel;
+      modal.classList.add('open');
+    }
+    document.getElementById('modalClose').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') modal.classList.remove('open'); });
+
+    // ---------- Scorpio Stars ----------
+    document.querySelectorAll('.star-node').forEach(node => {
+      node.addEventListener('click', () => {
+        const idx = Number(node.dataset.star);
+        document.getElementById('starReveal').textContent = STAR_NOTES[idx] || STAR_NOTES[0];
+        triggerStarBurst(14);
+      });
+    });
+
+    // ---------- 61 Reasons Oracle ----------
+    let reasonIdx = 0;
+    const oracleText = document.getElementById('oracleText');
+    const oracleCount = document.getElementById('oracleCount');
+    function showReason(i) {
+      reasonIdx = (i + REASONS.length) % REASONS.length;
+      oracleText.classList.add('fading');
+      setTimeout(() => {
+        oracleCount.textContent = `ПРИЧИНА ${reasonIdx + 1} ИЗ ${REASONS.length}`;
+        oracleText.textContent = `«${REASONS[reasonIdx]}»`;
+        oracleText.classList.remove('fading');
+      }, 220);
+    }
+    document.getElementById('nextReasonBtn').addEventListener('click', () => showReason(reasonIdx + 1));
+    document.getElementById('prevReasonBtn').addEventListener('click', () => showReason(reasonIdx - 1));
+    document.getElementById('randomReasonBtn').addEventListener('click', () => {
+      let n = Math.floor(Math.random() * REASONS.length);
+      if (n === reasonIdx) n = (n + 1) % REASONS.length;
+      showReason(n);
+    });
+    oracleCount.textContent = `ПРИЧИНА 1 ИЗ ${REASONS.length}`;
+    oracleText.textContent = `«${REASONS[0]}»`;
+
+    // ---------- Ambient Music (Web Audio API) ----------
+    let audioCtx = null;
+    let musicTimer = null;
+    let isPlaying = false;
+    const audioBtn = document.getElementById('audioToggle');
+    const audioText = document.getElementById('audioText');
+
+    function playChord(notes) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      notes.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + i * 0.12);
+        gain.gain.setValueAtTime(0.0001, now + i * 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.025, now + i * 0.12 + 0.5);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.12 + 3.6);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.12);
+        osc.stop(now + i * 0.12 + 3.9);
+      });
+    }
+    const PROGRESSION = [
+      [220.0, 261.63, 329.63, 392.0],  // Am7
+      [174.61, 220.0, 261.63, 329.63], // Fmaj7
+      [196.0, 246.94, 293.66, 392.0],  // G
+      [164.81, 196.0, 246.94, 329.63]  // Em7
+    ];
+    let chordStep = 0;
+
+    audioBtn.addEventListener('click', () => {
+      if (!isPlaying) {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        isPlaying = true;
+        audioBtn.classList.add('playing');
+        audioText.textContent = 'Пауза';
+        playChord(PROGRESSION[chordStep++ % PROGRESSION.length]);
+        musicTimer = setInterval(() => {
+          playChord(PROGRESSION[chordStep++ % PROGRESSION.length]);
+        }, 3800);
+      } else {
+        isPlaying = false;
+        clearInterval(musicTimer);
+        musicTimer = null;
+        audioBtn.classList.remove('playing');
+        audioText.textContent = 'Музыка';
+      }
+    });
+
+    // ---------- Canvas Starfield + Burst ----------
+    const canvas = document.getElementById('starCanvas');
+    const ctx = canvas.getContext('2d');
+    let W = 0, H = 0;
+    const stars = [];
+    const bursts = [];
+
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    for (let i = 0; i < 65; i++) {
+      stars.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 1.5 + 0.3,
+        vy: Math.random() * 0.16 + 0.04,
+        a: Math.random() * 0.65 + 0.2,
+        gold: Math.random() > 0.45
+      });
+    }
+
+    function triggerStarBurst(count = 28) {
+      for (let i = 0; i < count; i++) {
+        bursts.push({
+          x: W * (0.2 + Math.random() * 0.6),
+          y: H * (0.15 + Math.random() * 0.5),
+          vx: (Math.random() - 0.5) * 2.2,
+          vy: (Math.random() - 0.5) * 2.2 - 0.6,
+          life: 1,
+          r: Math.random() * 2.6 + 1.2,
+          wine: Math.random() > 0.55
+        });
+      }
+    }
+    document.getElementById('petalBurstBtn').addEventListener('click', () => triggerStarBurst(65));
+
+    function animate() {
+      ctx.clearRect(0, 0, W, H);
+      for (const s of stars) {
+        s.y -= s.vy;
+        if (s.y < -4) { s.y = H + 4; s.x = Math.random() * W; }
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = s.gold ? `rgba(217,184,140,${s.a})` : `rgba(243,190,208,${s.a * 0.8})`;
+        ctx.fill();
+      }
+      for (let i = bursts.length - 1; i >= 0; i--) {
+        const b = bursts[i];
+        b.x += b.vx;
+        b.y += b.vy;
+        b.vy += 0.015;
+        b.life -= 0.014;
+        if (b.life <= 0) { bursts.splice(i, 1); continue; }
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r * b.life, 0, Math.PI * 2);
+        ctx.fillStyle = b.wine
+          ? `rgba(186,62,102,${b.life * 0.9})`
+          : `rgba(217,184,140,${b.life * 0.95})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+</body>
+</html>
