@@ -55,19 +55,138 @@
       z-index: 0;
     }
 
+    /* Completely separate Lock Panel from main site */
+    body.locked {
+      overflow: hidden;
+      height: 100vh;
+      height: 100dvh;
+    }
+    body.locked header,
+    body.locked main,
+    body.locked footer {
+      display: none !important;
+    }
+
     /* Lock Screen */
     #lockScreen {
       position: fixed;
       inset: 0;
-      z-index: 100;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      z-index: 1000;
       background:
-        radial-gradient(circle at 50% 35%, rgba(92, 22, 46, 0.45), transparent 55%),
+        radial-gradient(circle at 50% 35%, rgba(92, 22, 46, 0.48), transparent 55%),
         #050306;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 24px;
-      transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.9s ease;
+      overflow-y: auto;
+      transition: opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.7s ease;
+    }
+
+    /* Cinematic Shatter-to-Assemble Stage */
+    #assembleStage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      z-index: 950;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(124, 28, 61, 0.36), transparent 58%),
+        #060408;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      perspective: 1100px;
+      opacity: 1;
+      transition: opacity 0.8s ease;
+    }
+    #assembleStage.active { display: flex; }
+    #assembleStage.fade-out { opacity: 0; pointer-events: none; }
+
+    .assemble-grid {
+      position: relative;
+      width: min(92vw, 660px);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      padding: 12px;
+      transform-style: preserve-3d;
+    }
+    @media (max-width: 520px) {
+      .assemble-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        width: 94vw;
+      }
+    }
+    .shard-tile {
+      position: relative;
+      aspect-ratio: 3 / 4;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(217, 184, 140, 0.45);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.65), 0 0 18px rgba(158, 42, 80, 0.28);
+      opacity: 0;
+      will-change: transform, opacity;
+      transform: translate3d(var(--tx), var(--ty), var(--tz)) rotate(var(--rot)) scale(0.35);
+      transition:
+        transform 1.35s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.9s ease;
+    }
+    .shard-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .shard-tile.assembled {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    }
+    .assemble-caption {
+      position: fixed;
+      bottom: 34px;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: clamp(19px, 3vw, 26px);
+      color: var(--gold);
+      letter-spacing: 0.04em;
+      text-shadow: 0 4px 20px rgba(0,0,0,0.8);
+      width: 90%;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+    .assemble-caption.show { opacity: 1; }
+    .assemble-skip {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      background: rgba(16, 9, 18, 0.72);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      cursor: pointer;
+      z-index: 960;
+    }
+
+    /* Smooth card arrival inside main gallery */
+    @keyframes cardLand {
+      from { opacity: 0; transform: translateY(28px) scale(0.92); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    body.revealed .flip-card {
+      animation: cardLand 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     #lockScreen.unlocked {
       opacity: 0;
@@ -876,7 +995,7 @@
     }
   </style>
 </head>
-<body>
+<body class="locked">
   <canvas id="starCanvas"></canvas>
 
   <!-- Lock Screen -->
@@ -894,6 +1013,13 @@
       <div id="lockError" class="lock-error"></div>
       <button id="skipLockBtn" class="lock-skip" type="button">Войти без кода</button>
     </div>
+  </div>
+
+  <!-- Shatter-to-Assemble Stage -->
+  <div id="assembleStage" aria-hidden="true">
+    <button id="skipAssembleBtn" class="assemble-skip" type="button">Пропустить →</button>
+    <div id="assembleGrid" class="assemble-grid"></div>
+    <div id="assembleCaption" class="assemble-caption">Собираем наши 61 день по кусочкам…</div>
   </div>
 
   <!-- Navbar -->
@@ -1304,9 +1430,70 @@
     const skipLockBtn = document.getElementById('skipLockBtn');
     const lockError = document.getElementById('lockError');
 
+    let assembleDone = false;
+    let assembleTimers = [];
+    function finishReveal() {
+      if (assembleDone) return;
+      assembleDone = true;
+      assembleTimers.forEach(clearTimeout);
+      assembleTimers = [];
+      const stage = document.getElementById('assembleStage');
+      stage.classList.add('fade-out');
+      document.body.classList.remove('locked');
+      document.body.classList.add('revealed');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      triggerStarBurst(48);
+      setTimeout(() => {
+        stage.classList.remove('active', 'fade-out');
+        document.getElementById('assembleGrid').innerHTML = '';
+      }, 820);
+    }
+
+    function playAssembleSequence() {
+      const stage = document.getElementById('assembleStage');
+      const grid = document.getElementById('assembleGrid');
+      const cap = document.getElementById('assembleCaption');
+      assembleDone = false;
+      grid.innerHTML = '';
+      stage.classList.add('active');
+      stage.classList.remove('fade-out');
+      cap.classList.remove('show');
+
+      // Show up to 12 photos (3x4 on mobile, 4x3 on desktop) so grid is perfectly balanced
+      const showcase = CARDS.slice(0, 12);
+      const tiles = showcase.map((c, i) => {
+        const el = document.createElement('div');
+        el.className = 'shard-tile';
+        const angle = (Math.PI * 2 * i) / showcase.length + (Math.random() - 0.5) * 0.6;
+        const dist = 260 + Math.random() * 240;
+        el.style.setProperty('--tx', `${Math.round(Math.cos(angle) * dist)}px`);
+        el.style.setProperty('--ty', `${Math.round(Math.sin(angle) * dist)}px`);
+        el.style.setProperty('--tz', `${Math.round((Math.random() - 0.5) * 420)}px`);
+        el.style.setProperty('--rot', `${Math.round((Math.random() - 0.5) * 140)}deg`);
+        el.innerHTML = `<img src="${c.img}" alt="" />`;
+        grid.appendChild(el);
+        return el;
+      });
+
+      // Stagger each shard flying into place
+      triggerStarBurst(32);
+      tiles.forEach((tile, idx) => {
+        const t = setTimeout(() => {
+          tile.classList.add('assembled');
+        }, 120 + idx * 95);
+        assembleTimers.push(t);
+      });
+
+      assembleTimers.push(setTimeout(() => cap.classList.add('show'), 900));
+      assembleTimers.push(setTimeout(() => triggerStarBurst(40), 1750));
+      assembleTimers.push(setTimeout(finishReveal, 3100));
+    }
+
+    document.getElementById('skipAssembleBtn').addEventListener('click', finishReveal);
+
     function openSite() {
       lockScreen.classList.add('unlocked');
-      triggerStarBurst(38);
+      playAssembleSequence();
     }
     function tryUnlock() {
       const val = codeInput.value.trim();
